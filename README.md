@@ -103,3 +103,7 @@ vim.keymap.set("n", "<leader>ac", "<cmd>Claude<cr>", { desc = "Toggle Claude" })
 vim.keymap.set("v", "<leader>as", "<cmd>ClaudeLine<cr>", { desc = "Send to Claude" })
 vim.keymap.set("n", "<leader>af", "<cmd>ClaudeFile<cr>", { desc = "Send file to Claude" })
 ```
+
+## License
+
+MIT
