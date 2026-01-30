@@ -17,6 +17,7 @@ M.defaults = {
     exit = "<Esc>",
     send_escape = "<C-c>",
   },
+  terminal_statusline = "{tool} %{mode() == 't' and 'AI' or 'NVIM'}",
 }
 
 M.state = {

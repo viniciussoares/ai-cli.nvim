@@ -29,6 +29,48 @@ local function parse_cmd(cmd)
   return cmd, parts[1]
 end
 
+local function tool_display_name(tool)
+  return tool:sub(1, 1):upper() .. tool:sub(2)
+end
+
+local function ensure_statusline_autocmd()
+  if M._statusline_autocmd then
+    return
+  end
+  M._statusline_autocmd = vim.api.nvim_create_autocmd("BufWinEnter", {
+    callback = function(args)
+      local value = vim.b[args.buf].ai_cli_statusline
+      if value then
+        vim.opt_local.statusline = value
+      end
+    end,
+  })
+end
+
+local function apply_statusline(bufnr, tool)
+  local statusline = config.get().terminal_statusline
+  if not statusline then
+    return
+  end
+
+  local value = statusline
+  if type(statusline) == "function" then
+    value = statusline(tool)
+  elseif type(statusline) == "string" then
+    value = statusline:gsub("{tool}", tool_display_name(tool))
+  end
+
+  if type(value) ~= "string" then
+    return
+  end
+
+  vim.b[bufnr].ai_cli_statusline = value
+  ensure_statusline_autocmd()
+  if vim.api.nvim_get_current_buf() == bufnr then
+    vim.opt_local.statusline = value
+  end
+end
+
 local function apply_terminal_keymaps(bufnr, job_id)
   local mappings = config.get().terminal_mappings
   if not mappings then
@@ -136,8 +178,10 @@ function M.open(tool, cmd, opts)
   vim.api.nvim_set_option_value("swapfile", false, { buf = bufnr })
   vim.api.nvim_set_option_value("buflisted", true, { buf = bufnr })
 
-  local display_name = tool:sub(1, 1):upper() .. tool:sub(2)
+  local display_name = tool_display_name(tool)
   pcall(vim.api.nvim_buf_set_name, bufnr, display_name)
+
+  apply_statusline(bufnr, tool)
 
   sessions[tool] = { bufnr = bufnr, job_id = job_id }
 

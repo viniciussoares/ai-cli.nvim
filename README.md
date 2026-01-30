@@ -36,6 +36,7 @@ require("ai-cli").setup({
     exit = "<Esc>",     -- leave terminal-mode
     send_escape = "<C-c>", -- send Escape to the CLI
   },
+  terminal_statusline = "{tool} %{mode() == 't' and 'AI' or 'NVIM'}",
 })
 ```
 
