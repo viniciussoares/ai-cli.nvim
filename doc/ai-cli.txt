@@ -1,0 +1,96 @@
+*ai-cli.txt*  Simple CLI terminal wrapper for AI tools
+
+==============================================================================
+INTRODUCTION                                                       *ai-cli.nvim*
+
+ai-cli.nvim is a minimal plugin that runs AI CLI tools (Claude, Codex, etc.)
+inside Neovim terminal tabs. It provides simple toggle and send commands without
+any custom UI or protocol.
+
+==============================================================================
+SETUP                                                            *ai-cli-setup*
+
+Example configuration:
+
+>lua
+  require("ai-cli").setup({
+    tools = {
+      claude = { cmd = "claude", enabled = true },
+      codex = { cmd = "codex", enabled = true },
+      mycli = { cmd = "mycli --flag", enabled = true },
+    },
+    send_context = true,
+    open_mode = "tabpage", -- or "buffer" for bufferline-style tabs
+    terminal_mappings = {
+      exit = "<Esc>",
+      send_escape = "<C-c>",
+    },
+  })
+<
+
+==============================================================================
+COMMANDS                                                       *ai-cli-commands*
+
+For each enabled tool:
+
+  :Claude
+  :Codex
+      Toggle the tool terminal tab (open if not running).
+
+  :ClaudeLine
+  :CodexLine
+      Send the current visual selection to the tool.
+
+  :ClaudeFile
+  :CodexFile
+      Send the entire current file to the tool.
+
+Custom tools get commands based on the config key. For example, a tool named
+"mytool" becomes :MyTool, :MyToolLine, and :MyToolFile.
+
+==============================================================================
+API                                                                *ai-cli-api*
+
+>lua
+  local ai = require("ai-cli")
+
+  ai.setup(opts)
+  ai.toggle("claude")
+  ai.send("claude", line1, line2)
+  ai.send_file("claude")
+  ai.is_running("claude")
+  ai.kill("claude")
+<
+
+==============================================================================
+SEND FORMAT                                                  *ai-cli-send-format*
+
+When send_context = true, the sent payload is prefixed with the current file
+path:
+
+  /full/path/to/file.lua:10-25 = selected code here
+
+If the selection is the entire file, only the path is sent:
+
+  /full/path/to/file.lua
+
+For multi-line selections, the payload is sent with a fenced block:
+
+  /full/path/to/file.lua:10-20
+  ```
+  line1
+  line2
+  line3
+  ```
+
+For full file sends:
+
+  /full/path/to/file.lua
+
+==============================================================================
+MINIMUM VERSION                                                *ai-cli-version*
+
+Neovim >= 0.8.0
+
+==============================================================================
+vim:tw=78:ts=2:sw=2:et
