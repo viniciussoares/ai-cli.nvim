@@ -16,8 +16,9 @@ M.defaults = {
   terminal_mappings = {
     exit = "<Esc>",
     send_escape = "<C-c>",
+    close = "<leader>x",
+    enter = "<CR>",
   },
-  terminal_statusline = "{tool} %{mode() == 't' and 'AI' or 'NVIM'}",
 }
 
 M.state = {
