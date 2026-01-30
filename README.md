@@ -14,7 +14,7 @@ Use any plugin manager. Example with lazy.nvim:
 
 ```lua
 {
-  "yourname/ai-cli.nvim",
+  "viniciussoares/ai-cli.nvim",
   config = function()
     require("ai-cli").setup()
   end,
